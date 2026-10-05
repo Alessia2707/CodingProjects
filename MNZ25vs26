@@ -23,12 +23,23 @@ driver_color25 = fastf1.plotting.get_team_color(fastest_lap25['Team'], session=s
 driver_color26 = fastf1.plotting.get_team_color(fastest_lap26['Team'], session=session26)
 
 # Create a plot comparing the fastest laps
-fig, ax = plt.subplots()
-ax.plot(fastest_lap25dist['Distance'], fastest_lap25dist['Speed'], color=driver_color25, label={fastest_driver25})
-ax.plot(fastest_lap26dist['Distance'], fastest_lap26dist['Speed'], color=driver_color26, label={fastest_driver26})
-ax.set_xlabel('Distance in m')
-ax.set_ylabel('Speed in km/h')
-ax.legend()
+fig, (ax_speed, ax_gear) = plt.subplots(
+    2,
+    1,
+    sharex=True,
+    figsize=(14, 8),
+    gridspec_kw={"height_ratios": [3, 1], "hspace": 0.05},
+)
+ax_speed = ax_speed
+ax_speed.plot(fastest_lap25dist['Distance'], fastest_lap25dist['Speed'], color=driver_color25, label={fastest_driver25})
+ax_speed.plot(fastest_lap26dist['Distance'], fastest_lap26dist['Speed'], color=driver_color26, label={fastest_driver26})
+ax_speed.set_ylabel('Speed in km/h')
+ax_gear.step(fastest_lap25dist['Distance'], fastest_lap25dist['nGear'], color=driver_color25, label={fastest_driver25})
+ax_gear.step(fastest_lap26dist['Distance'], fastest_lap26dist['nGear'], color=driver_color26, label={fastest_driver26})
+ax_gear.set_ylabel('Gear')
+ax_gear.set_xlabel('Distance in m')
+ax_gear.set_yticks(range(1,9)) # to stop a 8th gear
+ax_speed.legend()
 plt.suptitle(f"Fastest Lap Comparison \n "
              f"{session25.event['EventName']} {session25.event.year} vs "
              f"{session26.event['EventName']} {session26.event.year} Qualifying")
