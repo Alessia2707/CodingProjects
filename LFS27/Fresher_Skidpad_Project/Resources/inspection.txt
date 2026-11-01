@@ -1,0 +1,66 @@
+MATLAB 25.2.0.3360999 (R2025b) Update 7
+CONFIG SignalLogging = on
+CONFIG SignalLoggingName = logsout
+CONFIG SaveOutput = on
+CONFIG OutputSaveName = yout
+CONFIG SaveTime = on
+CONFIG TimeSaveName = tout
+CONFIG SaveFormat = Dataset
+CONFIG StopTime = 35
+CONFIG Solver = ode23tb
+CONFIG FastRestart = off
+ARRAY Eng.Tbts | [1 16]
+ARRAY Eng.Nbts | [1 16]
+PARAM Trans.InputShaftInertia = 0.01
+PARAM Trans.InputShaftDamping = 0.001
+PARAM Trans.FinalDrive = 3.25
+ARRAY Trans.GearRatios | [1 8]
+ARRAY Trans.GearNums | [1 8]
+ARRAY Trans.Inertias | [1 8]
+ARRAY Trans.DampingCoeffs | [1 8]
+ARRAY Trans.Efficiencies | [1 8]
+PARAM Trans.ShiftTau = 0.02
+PARAM VEH.Mass = 230
+PARAM VEH.StaticNormalFrontLoad.FR = 575
+PARAM VEH.StaticNormalFrontLoad.FL = 575
+PARAM VEH.StaticNormalRearLoad.RR = 575
+PARAM VEH.StaticNormalRearLoad.RL = 322
+PARAM VEH.WheelBase = 1.7
+PARAM VEH.FrontAxlePositionfromCG = 0.75
+PARAM VEH.RearAxlePositionfromCG = 0.75
+PARAM VEH.HeightCG = 0.25
+PARAM VEH.FrontalArea = 2.11
+PARAM VEH.DragCoefficient = 0.33
+PARAM VEH.NumberOfWheelsPerAxle = 2
+PARAM VEH.PitchMomentInertia = 384.5333333
+PARAM VEH.RollMomentInertia = 86.46666667
+PARAM VEH.YawMomentInertia = 413.2
+PARAM VEH.SteeringRatio = 18
+PARAM VEH.TrackWidth = 1.2
+PARAM VEH.SprungMass = 210
+PARAM VEH.InitialLongPosition = -15
+PARAM VEH.InitialLatPosition = 0
+PARAM VEH.InitialVertPosition = -0.2
+PARAM VEH.InitialRollAngle = 0
+PARAM VEH.InitialPitchAngle = 0
+PARAM VEH.InitialYawAngle = 0
+PARAM VEH.InitialLongVel = 0
+PARAM VEH.InitialLatVel = 0
+PARAM VEH.InitialVertVel = 0
+PARAM VEH.InitialRollRate = 0
+PARAM VEH.InitialPitchRate = 0
+PARAM VEH.InitialYawRate = 0
+PATH vdynblksskidpad/Driver Commands | SubSystem | 
+MASK vdynblksskidpad/Driver Commands
+PATH vdynblksskidpad/Formula Student Vehicle | SubSystem | Vehicle Setup
+MASK vdynblksskidpad/Formula Student Vehicle
+MASKPARAM vdynblksskidpad/Formula Student Vehicle | vehType | Simulink Physics
+VARIANT vdynblksskidpad/Formula Student Vehicle | 
+PATH vdynblksskidpad/Help | SubSystem | 
+MASK vdynblksskidpad/Help
+PATH vdynblksskidpad/Lap Times | Display | 
+PATH vdynblksskidpad/Skidpad Reference | SubSystem | 
+MASK vdynblksskidpad/Skidpad Reference
+PATH vdynblksskidpad/Visualization | SubSystem | 
+MASK vdynblksskidpad/Visualization
+DONE

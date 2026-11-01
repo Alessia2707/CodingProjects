@@ -1,0 +1,35 @@
+MATLAB 25.2.0.3360999 (R2025b) Update 7
+MODEL /Users/poppyphillips/Library/CloudStorage/OneDrive-LoughboroughUniversity/LUMotorsport - 05 - Performance/05 - Freshers/LUM_Performance_Training/Fresher_Skidpad_Project/Model/vdynblksskidpad.slx
+UPDATE PASS
+SIM PASS
+OUTPUTS logsout, tout
+LOGSOUT_COUNT 14
+LOG 1 | Acc | vdynblksskidpad/Formula Student Vehicle/Simulink Physics - 7DOF/Powertrain & Driveline/Acc | timeseries
+LOG_SIZE Acc | [13165 1] | TIME 13165
+LOG 2 | Decel | vdynblksskidpad/Formula Student Vehicle/Simulink Physics - 7DOF/Powertrain & Driveline/Decel | timeseries
+LOG_SIZE Decel | [13165 1] | TIME 13165
+LOG 3 | GearCmd | vdynblksskidpad/Formula Student Vehicle/Simulink Physics - 7DOF/Powertrain & Driveline/GearCmd | timeseries
+LOG_SIZE GearCmd | [13165 1] | TIME 13165
+LOG 4 |  | vdynblksskidpad/Formula Student Vehicle/Simulink Physics - 7DOF/Powertrain & Driveline/HndWhl | timeseries
+LOG_SIZE  | [13165 1] | TIME 13165
+LOG 5 | <AccelCmd> | vdynblksskidpad/Visualization/Bus Selector | timeseries
+LOG_SIZE <AccelCmd> | [13165 1] | TIME 13165
+LOG 6 | <DecelCmd> | vdynblksskidpad/Visualization/Bus Selector | timeseries
+LOG_SIZE <DecelCmd> | [13165 1] | TIME 13165
+LOG 7 | <SteerCmd> | vdynblksskidpad/Visualization/Bus Selector | timeseries
+LOG_SIZE <SteerCmd> | [13165 1] | TIME 13165
+LOG 8 | <ay> | vdynblksskidpad/Visualization/Bus Selector | timeseries
+LOG_SIZE <ay> | [13165 1] | TIME 13165
+LOG 9 | <r> | vdynblksskidpad/Visualization/Bus Selector | timeseries
+LOG_SIZE <r> | [13165 1] | TIME 13165
+LOG 10 | <MtrSpd> | vdynblksskidpad/Visualization/Bus Selector2 | timeseries
+LOG_SIZE <MtrSpd> | [13165 1] | TIME 13165
+LOG 11 | <TransGear> | vdynblksskidpad/Visualization/Bus Selector2 | timeseries
+LOG_SIZE <TransGear> | [1 1 13165] | TIME 13165
+LOG 12 | Accxyz | vdynblksskidpad/Visualization/Bus to Vector5 | timeseries
+LOG_SIZE Accxyz | [13165 3] | TIME 13165
+LOG 13 | xdot_mph | vdynblksskidpad/Visualization/Signal Specification1 | timeseries
+LOG_SIZE xdot_mph | [13165 1] | TIME 13165
+LOG 14 | steer_deg | vdynblksskidpad/Visualization/Signal Specification2 | timeseries
+LOG_SIZE steer_deg | [13165 1] | TIME 13165
+SCREENSHOT main_model.png PASS

@@ -1,0 +1,25 @@
+CHOICES EV4EM | Direct | Reverse, Neutral, Drive
+UPDATE PASS
+SIM PASS
+LOG Acc | vdynblksskidpad/Formula Student Vehicle/Simulink Physics - 7DOF/Powertrain & Driveline/Acc
+LOG Decel | vdynblksskidpad/Formula Student Vehicle/Simulink Physics - 7DOF/Powertrain & Driveline/Decel
+LOG GearCmd | vdynblksskidpad/Formula Student Vehicle/Simulink Physics - 7DOF/Powertrain & Driveline/GearCmd
+LOG  | vdynblksskidpad/Formula Student Vehicle/Simulink Physics - 7DOF/Powertrain & Driveline/HndWhl
+LOG MtrPwrkW | vdynblksskidpad/Formula Student Vehicle/Simulink Physics - 7DOF/Powertrain & Driveline/Powertrain/4EM Powertrain/1e-3
+LOG BattCurr | vdynblksskidpad/Formula Student Vehicle/Simulink Physics - 7DOF/Powertrain & Driveline/Powertrain/4EM Powertrain/Mapped Motors
+LOG TrqLimCmd | vdynblksskidpad/Formula Student Vehicle/Simulink Physics - 7DOF/Powertrain & Driveline/Powertrain/4EM Powertrain/Mapped Motors
+LOG MtrTrq | vdynblksskidpad/Formula Student Vehicle/Simulink Physics - 7DOF/Powertrain & Driveline/Powertrain/4EM Powertrain/MtrTau
+LOG TrqCmd | vdynblksskidpad/Formula Student Vehicle/Simulink Physics - 7DOF/Powertrain & Driveline/Powertrain/4EM Powertrain/Reshape1
+LOG TotalBattCurr | vdynblksskidpad/Formula Student Vehicle/Simulink Physics - 7DOF/Powertrain & Driveline/Powertrain/4EM Powertrain/Sum of Elements
+LOG TrainingLapTimes | vdynblksskidpad/Skidpad Reference
+LOG <AccelCmd> | vdynblksskidpad/Visualization/Bus Selector
+LOG <DecelCmd> | vdynblksskidpad/Visualization/Bus Selector
+LOG <SteerCmd> | vdynblksskidpad/Visualization/Bus Selector
+LOG <ay> | vdynblksskidpad/Visualization/Bus Selector
+LOG <r> | vdynblksskidpad/Visualization/Bus Selector
+LOG <MtrSpd> | vdynblksskidpad/Visualization/Bus Selector2
+LOG <TransGear> | vdynblksskidpad/Visualization/Bus Selector2
+LOG Accxyz | vdynblksskidpad/Visualization/Bus to Vector5
+LOG xdot_mph | vdynblksskidpad/Visualization/Signal Specification1
+LOG steer_deg | vdynblksskidpad/Visualization/Signal Specification2
+LAPS [5.9 5.36 5.46 5.28]

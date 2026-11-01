@@ -1,0 +1,11 @@
+Validated on MATLAB R2025b Update 7 against the editable training copy.
+Command: startup_training; mass_sweep_template_03;
+
+Mass_kg   Lap 1 s   Lap 2 s   Lap 3 s   Lap 4 s
+220       6.14      5.46      5.68      5.38
+230       6.14      5.46      5.68      5.36
+240       6.16      5.46      5.68      5.36
+
+These are a smoke test of the tutorial script, not evidence for a real LUM
+mass target. They also show why students must discuss effect size and other
+model assumptions instead of optimising one displayed number.

@@ -1,0 +1,21 @@
+Restore verification — 4 October 2026, MATLAB R2025b Update 7
+
+Command from the Freshers folder:
+  addpath('LUM_Performance_Training/Fresher_Skidpad_Project');
+  restore_baseline;
+  verify_training_model(false);
+
+The restore created a backup of the previous working files, recopied the four
+pristine Baseline files, and reapplied only the training lap-time logger.
+Result: Training model update: PASS.
+
+Then ran:
+  verify_training_model;
+
+Results:
+  Training model update: PASS
+  Simulation: PASS; 15 logged signals
+  Recorded lap-time vector (s): [6.14;5.46;5.68;5.36]
+
+The original Baseline/vdynblksskidpad.slx SHA-256 remained
+c5f32e8a0a1d4cc9193ee70a04ff6509b710c5a9e5bf6701a7036e12b4c1f2ce.
