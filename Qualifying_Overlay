@@ -9,9 +9,13 @@ Session = "Q"
 Driver1 = input("Enter the first driver to compare:")
 Driver2 = input("Enter the second driver to compare:")
 
+
 # Grabs the telemetry info for the inputted event
 session = fastf1.get_session(Year, Event, Session)
 session.load(telemetry=True, laps=True)
+
+# Get the relevant circuit information
+circuit_info = session.get_circuit_info()
 
 # Get fastest laps for both chosen drivers
 fastest_lap1 = session.laps.pick_driver(Driver1).pick_fastest()
@@ -19,23 +23,34 @@ fastest_lap1dist = fastest_lap1.get_car_data().add_distance()
 fastest_lap2 = session.laps.pick_driver(Driver2).pick_fastest()
 fastest_lap2dist = fastest_lap2.get_car_data().add_distance()
 
+# Interpolate the telemetry data to have the same distance points for both drivers and to create time delta
+ref_distance = np.linspace(0, min(fastest_lap1dist['Distance'].max(), fastest_lap2dist['Distance'].max()), num=1000)
+time_1_interp = np.interp(ref_distance, fastest_lap1dist['Distance'], fastest_lap1dist['Time'].dt.total_seconds())
+time_2_interp = np.interp(ref_distance, fastest_lap2dist['Distance'], fastest_lap2dist['Time'].dt.total_seconds())
+delta_time = time_1_interp - time_2_interp
+
 # Get the correct driver colours
 fastf1.plotting.setup_mpl(mpl_timedelta_support=True, color_scheme='fastf1')
 driver_color1 = fastf1.plotting.get_team_color(fastest_lap1['Team'], session=session)
 driver_color2 = fastf1.plotting.get_team_color(fastest_lap2['Team'], session=session)
 
+# Create the vertical lines to label the corners
+v_min = fastest_lap1dist['Speed'].min()
+v_max = fastest_lap1dist['Speed'].max()
+
 # Create a plot comparing the fastest laps
-fig, (ax_speed, ax_gear, ax_throttle, ax_brake) = plt.subplots(
-    4,
+fig, (ax_speed, ax_gear, ax_throttle, ax_brake, ax_time_delta) = plt.subplots(
+    5,
     1,
     sharex=True,
-    figsize=(14, 8),
-    gridspec_kw={"height_ratios": [3, 1, 1, 1], "hspace": 0.05},
+    figsize=(14, 10),
+    gridspec_kw={"height_ratios": [3, 1, 1, 1, 1], "hspace": 0.05},
 )
 ax_speed = ax_speed
 ax_speed.plot(fastest_lap1dist['Distance'], fastest_lap1dist['Speed'], color=driver_color1, label=Driver1)
 ax_speed.plot(fastest_lap2dist['Distance'], fastest_lap2dist['Speed'], color=driver_color2, label=Driver2)
 ax_speed.set_ylabel('Speed in km/h')
+ax_speed.legend()
 ax_gear.step(fastest_lap1dist['Distance'], fastest_lap1dist['nGear'], color=driver_color1, label=Driver1)
 ax_gear.step(fastest_lap2dist['Distance'], fastest_lap2dist['nGear'], color=driver_color2, label=Driver2)
 ax_gear.set_ylabel('Gear')
@@ -49,7 +64,14 @@ ax_brake.plot(fastest_lap1dist['Distance'], fastest_lap1dist['Brake'], color=dri
 ax_brake.plot(fastest_lap2dist['Distance'], fastest_lap2dist['Brake'], color=driver_color2, label=Driver2)
 ax_brake.set_ylabel('Brake')
 ax_brake.set_xlabel('Distance in m')
-ax_speed.legend()
+ax_time_delta.plot(ref_distance, delta_time, color=driver_color1)
+ax_time_delta.set_yticks(range(-1,2))
+ax_time_delta.vlines(x=circuit_info.corners['Distance'], ymin=1, ymax=-1, color='grey', alpha=0.5, linestyle='dotted')
+# Plot the corner names on the speed graph
+for i, corner in circuit_info.corners.iterrows():
+    ax_time_delta.text(corner['Distance'], 1, corner['Number'], rotation=90, verticalalignment='bottom', horizontalalignment='center', fontsize=8)
+ax_time_delta.set_ylabel('Time Delta in s')
+ax_time_delta.set_xlabel('Distance in m')
 plt.suptitle(f"Fastest Lap Comparison \n "
              f"{session.event['EventName']} {session.event.year} vs "
              f"{session.event['EventName']} {session.event.year} Qualifying")
