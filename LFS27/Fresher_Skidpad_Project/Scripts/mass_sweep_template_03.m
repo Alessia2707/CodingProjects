@@ -16,6 +16,18 @@ for caseNumber=1:numel(massCases_kg)
 end
 disp(table(massCases_kg(:),lapTimes_s, ...
     'VariableNames',{'Mass_kg','LapTimes_s'}));
+%% Plot the final-lap timing metric against vehicle mass.
+TotalLaps=width(lapTimes_s);
+LapTimes_perLap=lapTimes_s(:,1:TotalLaps);
+disp(table(massCases_kg(:),LapTimes_perLap, ...
+    'VariableNames',{'Mass_kg','LapTime_s'}));
+lapNums = 1:TotalLaps;
+figure;
+plot(lapNums,LapTimes_perLap','o-','LineWidth',1.5);
+xlabel('Lap number');
+ylabel('Lap time (s)');
+grid on;
+legend(compose('%g kg', massCases_kg));
 % TODO: state a hypothesis before interpreting the table.
 % TODO: plot a chosen timing metric against mass, with units.
 % TODO: check whether changing mass alone is physically self-consistent.
