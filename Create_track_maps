@@ -1,0 +1,63 @@
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.spatial import ConvexHull # smallest convex shape that contains all the points
+import bezier # python package to create curves from control points
+
+
+class TrackMap:
+
+    # generates random midpoints to create concave shapes
+    def random_midpoint(self, points): 
+        def get_midpoints(p1, p2):
+            return ((p1[0] + p2[0]) / 2), ((p1[1] + p2[1]) / 2)
+        centre = np.mean(points, axis=0)
+
+        index = np.random.randint(0,len(points)-2)
+        point = get_midpoints(points[index], points[index+1] % len(points))
+
+        scale_factor = np.random.uniform(1, 0.5) # how far along do we want to displace the point towards the centre of the track
+        displaced = centre[0] + scale_factor * (point[0] - centre[0]), centre[1] + scale_factor * (point[1] - centre[1])
+        points = np.insert(points, index+1, displaced, axis=0)
+        return points
+
+
+    def create_track(self, width, height, n_points=30):
+        x_values = np.random.uniform(0, width, n_points) # use uniform distribution to generate random values
+        y_values = np.random.uniform(0, height, n_points)
+        points = np.column_stack((x_values, y_values))
+        hull = ConvexHull(points)
+        return points[hull.vertices]
+
+    @staticmethod # every class def needs to have either a self (it needs the objects stored data), @staticmethod (it doesn't need the objects stored data), or @classmethod (it needs the class's stored data)
+    def bezier_round(points, t=0.3, n=20):     
+        N = len(points)
+        s = np.linspace(0, 1, n)
+        path = []
+        for i in range(N):
+            p_prev, p, p_next = points[i - 1], points[i], points[(i + 1) % N]
+            a = p + t * (p_prev - p)
+            b = p + t * (p_next - p)
+
+            nodes = np.asfortranarray([[a[0], p[0], b[0]],
+                                       [a[1], p[1], b[1]]])
+            curve = bezier.Curve(nodes, degree=2)
+            path.append(curve.evaluate_multi(s).T)
+        return np.vstack(path)
+
+
+track_map = TrackMap()
+track = track_map.create_track(1000, 600)
+track = track_map.random_midpoint(track)
+rounded = track_map.bezier_round(track, t=0.35)
+
+# close both loops for plotting
+hull_closed = np.vstack([track, track[0]])
+rounded_closed = np.vstack([rounded, rounded[0]])
+
+# code for plotting the convex hull - plt.plot(hull_closed[:, 0], hull_closed[:, 1], "k--", alpha=0.3, label="convex hull")
+plt.plot(rounded_closed[:, 0], rounded_closed[:, 1], label="rounded track")
+plt.axis("equal")
+plt.title("Track centreline")
+plt.xlabel("x (m)")
+plt.ylabel("y (m)")
+plt.show()
