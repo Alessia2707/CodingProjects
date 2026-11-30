@@ -1,0 +1,73 @@
+import fastf1
+from fastf1 import plotting
+from fastf1 import utils
+import fastf1.legacy
+import numpy as np
+from matplotlib import pyplot as plt
+from matplotlib.collections import LineCollection
+from matplotlib import cm
+import matplotlib.font_manager as fm
+import pandas as pd
+import matplotlib as mpl
+colormap = mpl.cm.plasma
+
+## Based off actual events, this code generates a track map from the fastest qualifying lap of the chosen event. It also labels the corners with their respective corner numbers and letters.
+
+# choose the circuit to draw
+year = 2026
+Event = input("Enter the event to compare:")
+Session = "Q"
+
+# loads in the chosen session from FastF1 data
+session_event = fastf1.get_session(year, Event, Session)
+session_event.load()
+
+# Need circuit information, fastest lap and X and Y co-ordinates of the fastest lap
+circuit_info = session_event.get_circuit_info()
+fastest_lap = session_event.laps.pick_fastest()
+fastest_lap_position = fastest_lap.get_pos_data()
+# Create the visualisation of the track and the fastest lap
+fig, ax = plt.subplots(figsize=(10, 6), facecolor='white')
+
+# create a function to rotate a point by a given angle
+def rotate_point(xy, *, angle):
+    rot_mat = np.array([[np.cos(angle), np.sin(angle)],
+                        [-np.sin(angle), np.cos(angle)]])
+    return np.matmul(xy,  rot_mat)
+
+# convert circuit info from degrees to radian
+track = fastest_lap_position[['X', 'Y']].to_numpy()
+track_angle = circuit_info.rotation / 180 * np.pi
+offset_vector = [500,0]
+
+# rotate and plot the track
+rotate_track = rotate_point(track, angle=track_angle)
+plt.plot(rotate_track[:,0], rotate_track[:,1], color='tab:orange')
+
+# loop to go over each corner
+for _, corner in circuit_info.corners.iterrows():
+    # create a string from corner number and letter to label the corner
+    corner_name = f"{corner['Number']}{corner['Letter']}"
+    # convert angle from degrees to radians
+    offset_angle = corner['Angle'] / 180 * np.pi
+    # roatate offset vector so it points sideways from the track
+    offset_x, offset_y = rotate_point(offset_vector, angle=offset_angle)
+    # add the offset to the position of the corner
+    corner_x = corner['X'] + offset_x
+    corner_y = corner['Y'] + offset_y
+    # rotate the text position so it is aligned with the track
+    text_x, text_y = rotate_point([corner_x, corner_y], angle=track_angle)
+    # add the text to the plot
+    ax.text(text_x, text_y, corner_name, fontsize=10, fontweight='bold', color='black', ha='center', va='center')
+
+
+# final touch ups to the visualisation
+plot_title = f"{session_event.event['EventName']} {session_event.event.year} - Track Map"
+plt.title(plot_title, fontsize=14, fontweight='bold')
+plt.xticks([])
+plt.yticks([])
+plt.axis('equal')
+plt.show()
+    
+
+    
