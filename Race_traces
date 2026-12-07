@@ -1,0 +1,54 @@
+import numpy as np
+import matplotlib.pyplot as plt
+import fastf1
+import fastf1.plotting
+
+# Code to compare lap times of all drivers vs the median lap time of the race. This code will plot the delta time of each driver vs the median lap time of the race to easily visualize what went on in the race.
+Event = input("Enter the event to plot:")
+Year = 2026
+Session = "R"
+
+# Grabs information for the inputted event
+session = fastf1.get_session(Year, Event, Session)
+session.load(telemetry=True, laps=True)
+circuit_info = session.get_circuit_info()
+Total_laps = session.total_laps
+
+# Lap times in seconds
+laps = session.laps.copy()
+laps['LapSeconds'] = laps['LapTime'].dt.total_seconds()
+
+# Median of all drivers on each lap number = the virtual car's lap time
+median_per_lap = laps.groupby('LapNumber')['LapSeconds'].median()
+laps['Median'] = laps['LapNumber'].map(median_per_lap)
+
+# Positive = faster than the virtual car on that lap
+laps['Delta'] = laps['Median'] - laps['LapSeconds']
+
+
+# Get the correct driver colours
+fastf1.plotting.setup_mpl(mpl_timedelta_support=True, color_scheme='fastf1')
+driver_colors = {}
+for driver in session.laps['Driver'].unique():
+    driver_colors[driver] = fastf1.plotting.get_team_color(session.laps[session.laps['Driver']==driver]['Team'].iloc[0], session=session)
+    
+
+fig, ax = plt.subplots(figsize=(14, 8))
+for drv in laps['Driver'].unique():
+    d = laps[laps['Driver'] == drv].sort_values('LapNumber')
+    cum = d['Delta'].fillna(0).cumsum()          # running total = gap to virtual car
+    x = [0] + list(d['LapNumber'])               # start everyone at 0 on lap 0
+    y = [0] + list(cum)
+    style = fastf1.plotting.get_driver_style(drv, style=['color', 'linestyle'], session=session)
+    ax.plot(x, y, label=drv, **style)
+
+ax.axhline(0, color='grey', lw=0.8)
+major_ticks = np.arange(0, Total_laps + 1, 2)
+ax.set_xticks(major_ticks)
+ax.grid(which='major', linestyle='--', linewidth=0.5, alpha=0.7)
+ax.set_facecolor('white')
+ax.set_xlabel('Lap Number')
+ax.set_ylabel('Time offset from median pace (s)')
+ax.set_title(f'{session.event["EventName"]} {Year} - Race trace')
+ax.legend(ncol=2, fontsize=8)
+plt.show()
