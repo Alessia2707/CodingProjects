@@ -10,7 +10,7 @@ Session = "R"
 
 # Grabs information for the inputted event
 session = fastf1.get_session(Year, Event, Session)
-session.load(telemetry=True, laps=True)
+session.load(laps=True)
 circuit_info = session.get_circuit_info()
 Total_laps = session.total_laps
 
@@ -34,7 +34,8 @@ for driver in session.laps['Driver'].unique():
     
 
 fig, ax = plt.subplots(figsize=(14, 8))
-for drv in laps['Driver'].unique():
+finishing_order = session.results.sort_values('Position')['Abbreviation']
+for drv in finishing_order:
     d = laps[laps['Driver'] == drv].sort_values('LapNumber')
     cum = d['Delta'].fillna(0).cumsum()          # running total = gap to virtual car
     x = [0] + list(d['LapNumber'])               # start everyone at 0 on lap 0
