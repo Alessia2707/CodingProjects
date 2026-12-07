@@ -17,6 +17,8 @@ colormap = mpl.cm.plasma
 year = 2026
 Event = input("Enter the event to compare:")
 Session = "Q"
+Driver1 = input("Enter the first driver to compare:")
+Driver2 = input("Enter the second driver to compare:")
 
 # loads in the chosen session from FastF1 data
 session_event = fastf1.get_session(year, Event, Session)
@@ -24,8 +26,16 @@ session_event.load()
 
 # Need circuit information, fastest lap and X and Y co-ordinates of the fastest lap
 circuit_info = session_event.get_circuit_info()
-fastest_lap = session_event.laps.pick_fastest()
-fastest_lap_position = fastest_lap.get_pos_data()
+Driver1_lap = session_event.laps.pick_driver(Driver1).pick_fastest()
+Driver2_lap = session_event.laps.pick_driver(Driver2).pick_fastest()
+Driver1_lap_position = Driver1_lap.get_pos_data()
+Driver2_lap_position = Driver2_lap.get_pos_data()
+
+# Get the correct driver colours
+fastf1.plotting.setup_mpl(mpl_timedelta_support=True, color_scheme='fastf1')
+driver_color1 = fastf1.plotting.get_team_color(Driver1_lap['Team'], session=session_event)
+driver_color2 = fastf1.plotting.get_team_color(Driver2_lap['Team'], session=session_event)
+
 # Create the visualisation of the track and the fastest lap
 fig, ax = plt.subplots(figsize=(10, 6), facecolor='white')
 
@@ -35,30 +45,33 @@ def rotate_point(xy, *, angle):
                         [-np.sin(angle), np.cos(angle)]])
     return np.matmul(xy,  rot_mat)
 
-# convert circuit info from degrees to radian
-track = fastest_lap_position[['X', 'Y']].to_numpy()
-track_angle = circuit_info.rotation / 180 * np.pi
-offset_vector = [500,0]
+# create a loop to plot each selected driver's lap
+for driver, lap_position in [(Driver1, Driver1_lap_position), (Driver2, Driver2_lap_position)]:
+    # convert circuit info from degrees to radian
+    track = lap_position[['X', 'Y']].to_numpy()
+    track_angle = circuit_info.rotation / 180 * np.pi
+    offset_vector = [500, 0]
 
-# rotate and plot the track
-rotate_track = rotate_point(track, angle=track_angle)
-plt.plot(rotate_track[:,0], rotate_track[:,1], color='tab:orange')
+    # rotate and plot the track
+    rotate_track = rotate_point(track, angle=track_angle)
+    plt.plot(rotate_track[:,0], rotate_track[:,1], label=driver, color = driver_color1 if driver == Driver1 else driver_color2)
 
-# loop to go over each corner
-for _, corner in circuit_info.corners.iterrows():
-    # create a string from corner number and letter to label the corner
-    corner_name = f"{corner['Number']}{corner['Letter']}"
-    # convert angle from degrees to radians
-    offset_angle = corner['Angle'] / 180 * np.pi
-    # roatate offset vector so it points sideways from the track
-    offset_x, offset_y = rotate_point(offset_vector, angle=offset_angle)
-    # add the offset to the position of the corner
-    corner_x = corner['X'] + offset_x
-    corner_y = corner['Y'] + offset_y
-    # rotate the text position so it is aligned with the track
-    text_x, text_y = rotate_point([corner_x, corner_y], angle=track_angle)
-    # add the text to the plot
-    ax.text(text_x, text_y, corner_name, fontsize=10, fontweight='bold', color='black', ha='center', va='center')
+
+    # loop to go over each corner
+    for _, corner in circuit_info.corners.iterrows():
+        # create a string from corner number and letter to label the corner
+        corner_name = f"{corner['Number']}{corner['Letter']}"
+        # convert angle from degrees to radians
+        offset_angle = corner['Angle'] / 180 * np.pi
+        # roatate offset vector so it points sideways from the track
+        offset_x, offset_y = rotate_point(offset_vector, angle=offset_angle)
+        # add the offset to the position of the corner
+        corner_x = corner['X'] + offset_x
+        corner_y = corner['Y'] + offset_y
+        # rotate the text position so it is aligned with the track
+        text_x, text_y = rotate_point([corner_x, corner_y], angle=track_angle)
+        # add the text to the plot
+        ax.text(text_x, text_y, corner_name, fontsize=10, fontweight='bold', color='black', ha='center', va='center')
 
 
 # final touch ups to the visualisation
