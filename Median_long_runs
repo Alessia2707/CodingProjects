@@ -1,0 +1,64 @@
+import pandas as pd
+import seaborn as sns
+from matplotlib import pyplot as plt
+import fastf1
+import fastf1.plotting
+import itertools
+
+Event = input("Enter the event to compare:")
+session = fastf1.get_session(2026, Event, 'FP2')
+session.load(laps=True)
+Drivers = session.laps['Driver'].unique()
+
+long_run_list = []
+for driver in Drivers:
+    all_driver_timed_laps = session.laps.pick_drivers(driver).pick_wo_box()
+    push_laps = all_driver_timed_laps.pick_quicklaps(1.03)
+    long_run_candidates = all_driver_timed_laps.pick_quicklaps(1.07)
+    long_run_list.append(long_run_candidates.drop(push_laps.index))
+
+long_run_laps = pd.concat(long_run_list)
+long_run_laps["LapTime(s)"] = long_run_laps["LapTime"].dt.total_seconds()
+
+# Order drivers by median lap time so the plot reads fastest to slowest
+order = (long_run_laps.groupby("Driver")["LapTime(s)"]
+         .median().sort_values().index)
+
+fig, ax = plt.subplots(figsize=(12, 5))
+
+sns.violinplot(data=long_run_laps,
+               x="Driver",
+               y="LapTime(s)",
+               order=order,
+               hue="Driver",
+               inner=None,
+               density_norm="area",
+               palette=fastf1.plotting.get_driver_color_mapping(session=session),
+               ax=ax)
+
+sns.swarmplot(data=long_run_laps,
+              x="Driver",
+              y="LapTime(s)",
+              order=order,
+              hue="Compound",
+              palette=fastf1.plotting.get_compound_mapping(session=session),
+              hue_order=["SOFT", "MEDIUM", "HARD"],
+              linewidth=0,
+              size=4,
+              ax=ax)
+
+plt.show()
+
+# Group laps by compound
+compounds = []
+compound_groups = long_run_laps["Compound"].unique()
+for compound in compound_groups:
+    compound_laps = long_run_laps[long_run_laps["Compound"] == compound]
+    compounds.append(compound_laps)
+compound_laps = pd.concat(compounds)
+
+# Calculate the median lap time per lap per compound to plot
+median_compound_lap_times = compound_laps.groupby(["LapNumber", "Compound"])["LapTime(s)"].median().reset_index()
+lap_numbers = median_compound_lap_times[median_compound_lap_times["Compound"] == "SOFT"]["LapNumber"].unique()
+plt.plot(lap_numbers, median_compound_lap_times[median_compound_lap_times["Compound"] == "SOFT"]["LapTime(s)"], label="Soft", color=fastf1.plotting.get_compound_mapping(session=session)["SOFT"])
+plt.show()
